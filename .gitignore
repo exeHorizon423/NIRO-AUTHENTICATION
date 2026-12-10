@@ -1,0 +1,17 @@
+# Build output
+*.iml
+.gradle/
+build/
+local.properties
+.idea/
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing material must NEVER be committed. It lives in GitHub Actions Secrets.
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.properties
