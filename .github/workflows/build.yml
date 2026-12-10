@@ -62,12 +62,8 @@ jobs:
         run: |
           mkdir -p dist
           ls -la app/build/outputs/apk/release/
-          for f in app/build/outputs/apk/release/*.apk; do
-            base=$(basename "$f" .apk)     # e.g. app-arm64-v8a-release
-            abi=${base#app-}
-            abi=${abi%-release}
-            cp "$f" "dist/Niro-Authentication-${VERSION_NAME}-${abi}.apk"
-          done
+          f=$(ls app/build/outputs/apk/release/*.apk | head -n 1)
+          cp "$f" "dist/Niro-Authentication-${VERSION_NAME}-universal.apk"
           ls -la dist
 
       - name: Verify permissions and signature
@@ -100,8 +96,7 @@ jobs:
           cat > release-notes.md <<'EOF'
           Niro Authentication - offline TOTP authenticator.
 
-          - **arm64-v8a**: for almost every modern phone (recommended, smallest).
-          - **universal**: works on any Android 8.0+ device.
+          Universal APK: works on any Android 8.0+ device.
 
           Signed with the persistent Niro release key, so future versions install as updates.
           EOF

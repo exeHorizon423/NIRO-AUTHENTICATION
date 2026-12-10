@@ -51,15 +51,7 @@ android {
         }
     }
 
-    // One APK for 64-bit ARM phones (almost every modern device) plus a universal APK.
-    splits {
-        abi {
-            isEnable = true
-            reset()
-            include("arm64-v8a")
-            isUniversalApk = true
-        }
-    }
+    // A single universal APK (no per-ABI splits).
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

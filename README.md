@@ -7,10 +7,9 @@ six-digit TOTP codes (RFC 6238) that refresh every 30 seconds.
 
 - Local account (username and password) created on first launch, then straight to the Home Screen
 - Home Screen with your username, all added accounts, live codes, a countdown ring and a **Copy Code** button
-- Three ways to add an account, and all three produce the same kind of code:
-  1. **Setup Key** - paste the text key from the website
+- Two ways to add an account, and both produce the same kind of code:
+  1. **Setup Key** - choose a name, then paste the text key from the website
   2. **Scan QR** - scan the setup QR code with the camera
-  3. **Upload QR** - pick a QR picture or screenshot from the phone
 - Works with any service that offers standard authenticator-app (TOTP) two-step verification, for example GitHub, Google, Microsoft and Discord. There is no service-specific logic in the app.
 
 ### What is not supported automatically
@@ -21,7 +20,7 @@ Services that only use SMS codes, e-mail codes, passkeys or their own proprietar
 
 - AES-256-GCM encryption; the key lives in the Android Keystore and no screen lock is required
 - No backend, no analytics, no tracking, **no INTERNET permission** (the build fails if it ever appears)
-- Only permission requested: **Camera** (for Scan QR). Upload QR uses the system picker, so no storage permission is needed
+- Only permission requested: **Camera** (for Scan QR)
 - `FLAG_SECURE` blocks screenshots, screen recording and the recent-apps preview
 - Android backup is disabled so secrets never leave the phone
 
@@ -29,7 +28,7 @@ Services that only use SMS codes, e-mail codes, passkeys or their own proprietar
 
 The APKs are built by GitHub Actions (`.github/workflows/build.yml`) on every push to `main`
 and can be started manually from the **Actions** tab (**Run workflow**).
-Each run produces an `arm64-v8a` APK and a universal APK.
+Each run produces one universal APK.
 
 ### Signing (one-time setup)
 

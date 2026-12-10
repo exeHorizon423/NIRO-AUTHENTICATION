@@ -35,13 +35,14 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 
 /**
- * The Setup Key screen: exactly one input field (Setup Key) and one button (Add Account).
- * [onAdd] returns an error message, or null when the account was added.
+ * Setup Key screen: a name of the user's choice, the Setup Key, and the Add Account button.
+ * [onAdd] receives (name, key) and returns an error message, or null when the account was added.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SetupKeyScreen(onBack: () -> Unit, onAdd: (String) -> String?) {
+fun SetupKeyScreen(onBack: () -> Unit, onAdd: (name: String, key: String) -> String?) {
     // Deliberately not saved across rotation, so the secret is not kept in saved UI state.
+    var name by remember { mutableStateOf("") }
     var key by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -72,6 +73,22 @@ fun SetupKeyScreen(onBack: () -> Unit, onAdd: (String) -> String?) {
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             OutlinedTextField(
+                value = name,
+                onValueChange = {
+                    name = it
+                    error = null
+                },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Name") },
+                placeholder = { Text("Enter a name, e.g. GitHub") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Next,
+                ),
+            )
+
+            OutlinedTextField(
                 value = key,
                 onValueChange = {
                     key = it
@@ -96,7 +113,7 @@ fun SetupKeyScreen(onBack: () -> Unit, onAdd: (String) -> String?) {
             }
 
             Button(
-                onClick = { error = onAdd(key) },
+                onClick = { error = onAdd(name, key) },
                 enabled = key.isNotBlank(),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -104,13 +121,6 @@ fun SetupKeyScreen(onBack: () -> Unit, onAdd: (String) -> String?) {
             ) {
                 Text("Add Account")
             }
-
-            Text(
-                "Copy the Setup Key from the website's authenticator-app setup page, " +
-                    "paste it above, then press Add Account.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }

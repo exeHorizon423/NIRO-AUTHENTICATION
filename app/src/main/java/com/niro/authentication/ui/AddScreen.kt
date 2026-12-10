@@ -1,8 +1,5 @@
 package com.niro.authentication.ui
 
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,60 +22,19 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.niro.authentication.qr.QrDecoder
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
-/**
- * Exactly three ways to add an account: Setup Key, Scan QR and Upload QR.
- * [onQrText] receives the text found in an uploaded picture and returns an error message or null on success.
- */
+/** Two ways to add an account: Setup Key or Scan QR. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddScreen(
     onBack: () -> Unit,
     onSetupKey: () -> Unit,
     onScanQr: () -> Unit,
-    onQrText: (String) -> String?,
 ) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var error by remember { mutableStateOf<String?>(null) }
-    var busy by remember { mutableStateOf(false) }
-
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-        if (uri != null) {
-            busy = true
-            error = null
-            scope.launch {
-                val text = withContext(Dispatchers.Default) {
-                    try {
-                        QrDecoder.decode(context, uri)
-                    } catch (e: Exception) {
-                        null
-                    }
-                }
-                busy = false
-                error = if (text == null) {
-                    "No QR code was found in that picture. Try a sharper screenshot of the QR code."
-                } else {
-                    onQrText(text)
-                }
-            }
-        }
-    }
-
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -105,7 +61,7 @@ fun AddScreen(
         ) {
             OptionCard(
                 title = "Setup Key",
-                description = "Paste the text key the website shows you.",
+                description = "Give it a name and paste the key the website shows you.",
                 onClick = onSetupKey,
             )
             OptionCard(
@@ -113,52 +69,6 @@ fun AddScreen(
                 description = "Point the camera at the QR code on the website.",
                 onClick = onScanQr,
             )
-            OptionCard(
-                title = "Upload QR",
-                description = if (busy) "Reading the picture..." else "Choose a QR picture or screenshot from your phone.",
-                onClick = { if (!busy) picker.launch("image/*") },
-            )
-
-            error?.let {
-                Card(
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(it, modifier = Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-
-            Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                ),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        "Works with any standard authenticator app service",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        "Any website or service that offers authenticator-app two-step verification " +
-                            "(TOTP, RFC 6238) works here, such as GitHub, Google, Microsoft and Discord. " +
-                            "Codes are six digits and refresh every 30 seconds.",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    Text(
-                        "Services that only use SMS codes, e-mail codes, passkeys or their own " +
-                            "proprietary login are not supported automatically.",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-            }
         }
     }
 }

@@ -59,12 +59,19 @@ private fun MainFlow(vm: AppViewModel, data: VaultData) {
             onBack = { screen = Screen.Home },
             onSetupKey = { screen = Screen.SetupKey },
             onScanQr = { screen = Screen.Scan },
-            onQrText = { text -> submit(OtpAuth.fromUri(text)) },
         )
 
         Screen.SetupKey -> SetupKeyScreen(
             onBack = { screen = Screen.Add },
-            onAdd = { key -> submit(OtpAuth.fromSetupKey(key)) },
+            onAdd = { name, key ->
+                // The user's own name is used as the label; blank falls back to the username.
+                val chosen = name.trim()
+                submit(
+                    OtpAuth.fromSetupKey(key).map { params ->
+                        if (chosen.isNotEmpty()) params.copy(issuer = chosen) else params
+                    }
+                )
+            },
         )
 
         Screen.Scan -> ScanScreen(
