@@ -14,7 +14,7 @@ concurrency:
 
 env:
   VERSION_CODE: ${{ github.run_number }}
-  VERSION_NAME: 1.0.${{ github.run_number }}
+  VERSION_NAME: 2.5.${{ github.run_number }}
   # Signing details come from repository Secrets only. Nothing secret lives in the repository.
   NIRO_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
   NIRO_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}

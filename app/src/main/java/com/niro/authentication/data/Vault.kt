@@ -1,6 +1,5 @@
 package com.niro.authentication.data
 
-import android.util.Base64
 import com.niro.authentication.totp.OtpAlgorithm
 import org.json.JSONArray
 import org.json.JSONObject
@@ -19,6 +18,8 @@ data class AuthAccount(
     val digits: Int,
     val period: Int,
     val addedAt: Long,
+    /** Optional folder/tag used to group accounts. Empty means "no folder". */
+    val folder: String = "",
 )
 
 data class VaultData(
@@ -39,39 +40,9 @@ object PasswordHasher {
     }
 }
 
-/** The whole local account (username, password hash and all TOTP secrets) in one AES-256-GCM encrypted file. */
-class Vault(private val file: File) {
-
-    fun read(): VaultData? {
-        if (!file.exists()) return null
-        return try {
-            val json = JSONObject(String(CryptoBox.decrypt(file.readBytes()), Charsets.UTF_8))
-            val array = json.optJSONArray("accounts") ?: JSONArray()
-            val accounts = (0 until array.length()).map { index ->
-                val o = array.getJSONObject(index)
-                AuthAccount(
-                    id = o.getString("id"),
-                    title = o.getString("title"),
-                    subtitle = o.getString("subtitle"),
-                    secret = o.getString("secret"),
-                    algorithm = OtpAlgorithm.valueOf(o.getString("algorithm")),
-                    digits = o.getInt("digits"),
-                    period = o.getInt("period"),
-                    addedAt = o.getLong("addedAt"),
-                )
-            }
-            VaultData(
-                username = json.getString("username"),
-                passwordSalt = json.getString("salt"),
-                passwordHash = json.getString("hash"),
-                accounts = accounts,
-            )
-        } catch (e: Exception) {
-            null
-        }
-    }
-
-    fun write(data: VaultData) {
+/** JSON form of the vault content (this is what gets encrypted). */
+object VaultJson {
+    fun encode(data: VaultData): ByteArray {
         val accounts = JSONArray()
         for (a in data.accounts) {
             accounts.put(
@@ -84,25 +55,53 @@ class Vault(private val file: File) {
                     .put("digits", a.digits)
                     .put("period", a.period)
                     .put("addedAt", a.addedAt)
+                    .put("folder", a.folder)
             )
         }
-        val json = JSONObject()
-            .put("version", 1)
+        return JSONObject()
+            .put("version", 2)
             .put("username", data.username)
             .put("salt", data.passwordSalt)
             .put("hash", data.passwordHash)
             .put("accounts", accounts)
-
-        val encrypted = CryptoBox.encrypt(json.toString().toByteArray(Charsets.UTF_8))
-        val temp = File(file.parentFile, file.name + ".tmp")
-        temp.writeBytes(encrypted)
-        if (!temp.renameTo(file)) {
-            file.delete()
-            check(temp.renameTo(file)) { "Could not save the vault" }
-        }
+            .toString()
+            .toByteArray(Charsets.UTF_8)
     }
 
-    companion object {
-        fun encode(bytes: ByteArray): String = Base64.encodeToString(bytes, Base64.NO_WRAP)
+    fun decode(bytes: ByteArray): VaultData {
+        val json = JSONObject(String(bytes, Charsets.UTF_8))
+        val array = json.optJSONArray("accounts") ?: JSONArray()
+        val accounts = (0 until array.length()).map { index ->
+            val o = array.getJSONObject(index)
+            AuthAccount(
+                id = o.getString("id"),
+                title = o.getString("title"),
+                subtitle = o.getString("subtitle"),
+                secret = o.getString("secret"),
+                algorithm = OtpAlgorithm.valueOf(o.getString("algorithm")),
+                digits = o.getInt("digits"),
+                period = o.getInt("period"),
+                addedAt = o.getLong("addedAt"),
+                folder = o.optString("folder", ""),
+            )
+        }
+        return VaultData(
+            username = json.getString("username"),
+            passwordSalt = json.getString("salt"),
+            passwordHash = json.getString("hash"),
+            accounts = accounts,
+        )
+    }
+}
+
+/** Reads the single-file Keystore-encrypted vault written by Niro 1.x, so updating keeps all accounts. */
+class LegacyVault(private val file: File) {
+    fun read(): VaultData? {
+        if (!file.exists()) return null
+        return try {
+            VaultJson.decode(CryptoBox.decrypt(file.readBytes()))
+        } catch (e: Exception) {
+            null
+        }
     }
 }

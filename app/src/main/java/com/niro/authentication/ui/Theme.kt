@@ -1,6 +1,5 @@
 package com.niro.authentication.ui
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -45,10 +44,23 @@ private val DarkColors = darkColorScheme(
     onErrorContainer = Color(0xFFFFDAD6),
 )
 
+/** True black background, so pixels switch off on AMOLED screens. */
+private val AmoledColors = DarkColors.copy(
+    background = Color.Black,
+    surface = Color(0xFF0B0B0E),
+    surfaceVariant = Color(0xFF1A1B21),
+    outlineVariant = Color(0xFF24252C),
+    secondaryContainer = Color(0xFF181B2C),
+)
+
 @Composable
-fun NiroTheme(content: @Composable () -> Unit) {
+fun NiroTheme(dark: Boolean, amoled: Boolean, content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors,
+        colorScheme = when {
+            dark && amoled -> AmoledColors
+            dark -> DarkColors
+            else -> LightColors
+        },
         content = content,
     )
 }

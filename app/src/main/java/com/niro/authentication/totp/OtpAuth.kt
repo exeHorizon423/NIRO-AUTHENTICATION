@@ -84,7 +84,8 @@ object OtpAuth {
     private fun fail(message: String): Result<OtpParams> =
         Result.failure(IllegalArgumentException(message))
 
-    private fun validSecret(raw: String): String? {
+    /** Normalised Base32 secret, or null when [raw] is not a usable TOTP secret. */
+    fun validSecret(raw: String): String? {
         val normalized = raw.filter { !it.isWhitespace() && it != '-' && it != '=' }.uppercase()
         val bytes = Base32.decode(normalized) ?: return null
         return if (bytes.size >= MIN_SECRET_BYTES) normalized else null

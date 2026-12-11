@@ -19,7 +19,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
-        versionName = System.getenv("VERSION_NAME") ?: "1.0.0"
+        versionName = System.getenv("VERSION_NAME") ?: "2.5.0"
     }
 
     signingConfigs {
@@ -74,6 +74,10 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += "/META-INF/versions/**"
+            excludes += "/META-INF/*.SF"
+            excludes += "/META-INF/*.DSA"
+            excludes += "/META-INF/*.RSA"
         }
     }
 }
@@ -98,8 +102,12 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:$cameraX")
     implementation("androidx.camera:camera-view:$cameraX")
 
-    // Pure-Java QR decoder, works fully offline (used for camera and uploaded images)
+    // Pure-Java QR decoder and encoder, works fully offline
     implementation("com.google.zxing:core:3.5.3")
 
+    // Argon2id (PIN and backups) and scrypt (reading password-protected Aegis exports)
+    implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
+
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 }

@@ -52,17 +52,24 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.niro.authentication.ScanOutcome
 import com.niro.authentication.qr.QrDecoder
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Live camera QR scanner. [onQrText] receives the text of a scanned QR code and returns an error
- * message (the scanner keeps running) or null when the account was added.
+ * Live camera QR scanner. [onQrText] receives the text of a scanned QR code. While the outcome is
+ * not finished the scanner keeps running (errors, or more transfer QR codes still to come).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ScanScreen(onBack: () -> Unit, onQrText: (String) -> String?) {
+fun ScanScreen(
+    title: String,
+    hint: String,
+    onBack: () -> Unit,
+    onQrText: (String) -> ScanOutcome,
+    onFinished: (String) -> Unit,
+) {
     val context = LocalContext.current
     var granted by remember {
         mutableStateOf(
@@ -80,13 +87,14 @@ fun ScanScreen(onBack: () -> Unit, onQrText: (String) -> String?) {
     }
 
     var message by remember { mutableStateOf<String?>(null) }
+    var lastText by remember { mutableStateOf<String?>(null) }
     val handled = remember { AtomicBoolean(false) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Scan QR") },
+                title = { Text(title) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -108,9 +116,14 @@ fun ScanScreen(onBack: () -> Unit, onQrText: (String) -> String?) {
                 CameraPreview(
                     onQr = { text ->
                         ContextCompat.getMainExecutor(context).execute {
-                            if (!handled.get()) {
-                                val problem = onQrText(text)
-                                if (problem == null) handled.set(true) else message = problem
+                            if (!handled.get() && text != lastText) {
+                                lastText = text
+                                val outcome = onQrText(text)
+                                message = outcome.message
+                                if (outcome.finished) {
+                                    handled.set(true)
+                                    onFinished(outcome.message)
+                                }
                             }
                         }
                     },
@@ -122,7 +135,7 @@ fun ScanScreen(onBack: () -> Unit, onQrText: (String) -> String?) {
                         .border(3.dp, Color.White.copy(alpha = 0.9f), RoundedCornerShape(24.dp)),
                 )
                 Text(
-                    message ?: "Point the camera at the QR code",
+                    message ?: hint,
                     color = Color.White,
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodyLarge,
