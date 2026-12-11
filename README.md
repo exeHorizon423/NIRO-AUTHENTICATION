@@ -34,9 +34,4 @@ Services that only offer SMS codes, e-mail codes, passkeys or their own propriet
 APKs are built by GitHub Actions (`.github/workflows/build.yml`) on every push to `main`, or manually from
 the **Actions** tab (**Run workflow**). Each run produces one universal APK.
 
-### Signing (one-time setup)
 
-Signing credentials are never stored in the repository. Add these repository secrets under
-**Settings > Secrets and variables > Actions**: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
-With all four present the workflow signs with your persistent key and publishes a GitHub Release.
-Always keep the same key so new versions install as updates. Keep a private backup of the keystore.
